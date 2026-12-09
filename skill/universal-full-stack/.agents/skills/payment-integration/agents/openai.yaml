@@ -1,0 +1,3 @@
+interface:
+  display_name: Payment Integration
+  short_description: Integrate payment providers

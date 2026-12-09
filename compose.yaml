@@ -1,0 +1,178 @@
+name: converthub
+
+x-application-env: &application-env
+  CONVERTHUB_DATABASE_URL: "postgresql://converthub:${CONVERTHUB_DB_PASSWORD:-local-only-converthub}@postgres:5432/converthub"
+  CONVERTHUB_REDIS_URL: redis://redis:6379/0
+  CONVERTHUB_STORAGE: /var/lib/converthub
+  CONVERTHUB_RETENTION_SECONDS: "${CONVERTHUB_RETENTION_SECONDS:-3600}"
+  CONVERTHUB_PUBLIC_ORIGIN: "${CONVERTHUB_PUBLIC_ORIGIN:-http://localhost:8080}"
+  CONVERTHUB_COOKIE_SECURE: "${CONVERTHUB_COOKIE_SECURE:-false}"
+  CONVERTHUB_MAX_UPLOAD_BYTES: "${CONVERTHUB_MAX_UPLOAD_BYTES:-52428800}"
+  CONVERTHUB_MAX_QUEUE: "${CONVERTHUB_MAX_QUEUE:-100}"
+  CONVERTHUB_ENGINE_TIMEOUT: "${CONVERTHUB_ENGINE_TIMEOUT:-120}"
+  CONVERTHUB_LIBREOFFICE: "${CONVERTHUB_LIBREOFFICE:-0}"
+
+x-worker-env: &worker-env
+  <<: *application-env
+  CONVERTHUB_REQUIRE_SANDBOX: "${CONVERTHUB_REQUIRE_SANDBOX:-true}"
+  CONVERTHUB_SCAN_UPLOADS: "${CONVERTHUB_SCAN_UPLOADS:-false}"
+
+x-process-defaults: &process-defaults
+  init: true
+  restart: unless-stopped
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  pids_limit: 256
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=256m,mode=1777
+
+services:
+  frontend:
+    <<: *process-defaults
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      CONVERTHUB_CADDY_SITE: "${CONVERTHUB_CADDY_SITE:-http://}"
+      CONVERTHUB_PROXY_UPLOAD_LIMIT: "${CONVERTHUB_PROXY_UPLOAD_LIMIT:-55MiB}"
+    ports:
+      - "${CONVERTHUB_BIND_ADDRESS:-127.0.0.1}:${CONVERTHUB_HTTP_PORT:-8080}:80"
+      - "${CONVERTHUB_BIND_ADDRESS:-127.0.0.1}:${CONVERTHUB_HTTPS_PORT:-8443}:443"
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - ingress
+    mem_limit: 256m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:2016/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  api:
+    <<: *process-defaults
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+    environment:
+      <<: *application-env
+      CONVERTHUB_TRUST_PROXY: "true"
+      CONVERTHUB_ADMIN_EMAIL: "${CONVERTHUB_ADMIN_EMAIL:-}"
+      CONVERTHUB_SMTP_HOST: "${CONVERTHUB_SMTP_HOST:-}"
+      CONVERTHUB_SMTP_PORT: "${CONVERTHUB_SMTP_PORT:-587}"
+      CONVERTHUB_SMTP_FROM: "${CONVERTHUB_SMTP_FROM:-}"
+      CONVERTHUB_SMTP_USERNAME: "${CONVERTHUB_SMTP_USERNAME:-}"
+      CONVERTHUB_SMTP_PASSWORD: "${CONVERTHUB_SMTP_PASSWORD:-}"
+      CONVERTHUB_SMTP_MODE: "${CONVERTHUB_SMTP_MODE:-starttls}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - conversion-files:/var/lib/converthub
+    networks:
+      - ingress
+      - queue
+    mem_limit: 1g
+    cpus: 2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  worker: &worker
+    <<: *process-defaults
+    tmpfs:
+      - /scratch:rw,noexec,nosuid,nodev,size=384m,mode=1777
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.worker
+    environment:
+      <<: *worker-env
+      TMPDIR: /scratch
+      CONVERTHUB_WORKER_QUEUE: "${CONVERTHUB_WORKER_QUEUE:-all}"
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - conversion-files:/var/lib/converthub
+    networks:
+      - queue
+    mem_limit: "${CONVERTHUB_WORKER_MEMORY:-1536m}"
+    cpus: ${CONVERTHUB_WORKER_CPUS:-2}
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "-m", "backend.worker", "--health"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 15s
+
+  worker-intensive:
+    <<: *worker
+    profiles:
+      - split-workers
+    environment:
+      <<: *worker-env
+      TMPDIR: /scratch
+      CONVERTHUB_WORKER_QUEUE: intensive
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: converthub
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${CONVERTHUB_DB_OWNER_PASSWORD:-local-only-db-owner}"
+      CONVERTHUB_DB_PASSWORD: "${CONVERTHUB_DB_PASSWORD:-local-only-converthub}"
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    networks:
+      - queue
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deploy/postgres-init.sh:/docker-entrypoint-initdb.d/10-converthub.sh:ro
+    mem_limit: 512m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "converthub", "-d", "converthub"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+  redis:
+    image: redis:8.4.10-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+    networks:
+      - queue
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+networks:
+  ingress:
+  queue:
+    internal: true
+
+volumes:
+  postgres-data:
+  conversion-files:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,3 @@
+interface:
+  display_name: Authentication
+  short_description: Implement identity and session management

@@ -1,0 +1,10 @@
+# syntax=docker/dockerfile:1
+FROM caddy:2.11.9-alpine
+
+RUN addgroup -g 10002 converthub && adduser -D -H -u 10002 -G converthub converthub \
+    && chown -R 10002:10002 /data /config
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY frontend/assets /srv/converthub/assets
+
+USER 10002:10002
+EXPOSE 80 443

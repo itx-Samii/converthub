@@ -1,0 +1,17 @@
+**
+!requirements.txt
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+!deploy/
+!deploy/**
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
+**/.git/
+**/.venv/
+**/node_modules/
+**/playwright-report/
+**/test-results/

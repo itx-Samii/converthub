@@ -1,0 +1,3 @@
+interface:
+  display_name: Browser Testing
+  short_description: Verify real user journeys in a browser

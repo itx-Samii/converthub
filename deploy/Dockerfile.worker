@@ -1,0 +1,21 @@
+# syntax=docker/dockerfile:1
+FROM python:3.14-slim-trixie AS platform
+
+ENV HOME=/tmp \
+    TMPDIR=/tmp \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+COPY deploy/install-runtime.sh /usr/local/bin/install-converthub-runtime
+RUN sh /usr/local/bin/install-converthub-runtime
+
+FROM platform
+WORKDIR /app
+COPY requirements.txt ./
+COPY backend/requirements-engines.txt ./backend/
+RUN python -m pip install --no-cache-dir -r requirements.txt
+COPY backend ./backend
+
+USER 10001:10001
+CMD ["python", "-m", "backend.worker"]

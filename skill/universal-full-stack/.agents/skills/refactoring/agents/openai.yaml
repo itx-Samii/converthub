@@ -1,0 +1,3 @@
+interface:
+  display_name: Refactoring
+  short_description: Improve code structure without changing behavior

@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1
+FROM python:3.14-slim-trixie AS platform
+
+ENV HOME=/tmp \
+    TMPDIR=/tmp \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+COPY deploy/install-runtime.sh /usr/local/bin/install-converthub-runtime
+RUN sh /usr/local/bin/install-converthub-runtime
+
+FROM platform
+WORKDIR /app
+COPY requirements.txt ./
+COPY backend/requirements-engines.txt ./backend/
+RUN python -m pip install --no-cache-dir -r requirements.txt
+COPY backend ./backend
+
+COPY frontend ./frontend
+USER 10001:10001
+EXPOSE 8000
+CMD ["uvicorn", "backend.app:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--no-proxy-headers"]

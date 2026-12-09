@@ -1,0 +1,3 @@
+interface:
+  display_name: Secrets Management
+  short_description: Protect credentials and configuration

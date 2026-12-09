@@ -1,0 +1,42 @@
+{
+	admin off
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 2m
+			write 3m
+			idle 1m
+		}
+	}
+}
+
+{$CONVERTHUB_CADDY_SITE:http://} {
+	encode zstd gzip
+	@https protocol https
+	header @https Strict-Transport-Security "max-age=31536000"
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	handle /assets/* {
+		root * /srv/converthub
+		header Cache-Control "public, max-age=3600"
+		file_server
+	}
+
+	handle {
+		request_body {
+			max_size {$CONVERTHUB_PROXY_UPLOAD_LIMIT:55MiB}
+		}
+		reverse_proxy api:8000 {
+			header_up X-ConvertHub-Client {remote_host}
+		}
+	}
+}
+
+http://127.0.0.1:2016 {
+	respond /healthz 200
+}
