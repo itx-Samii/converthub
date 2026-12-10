@@ -129,8 +129,9 @@ async function main() {
   await fs.mkdir(output, {recursive: true});
   try {
     for (const [name, width, height] of [['desktop',1440,1000], ['tablet',820,1080], ['mobile',390,844]]) {
-      const context = await browser.newContext({viewport: {width,height}});
+      const context = await browser.newContext({viewport:{width,height}, ignoreHTTPSErrors:process.env.CONVERTHUB_TEST_PRIVATE_CA === '1'});
       const page = await context.newPage();
+      page.setDefaultTimeout(60000);
       const pageErrors = [];
       page.on('pageerror',error => pageErrors.push(error.message));
       await page.goto(baseURL);

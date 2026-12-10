@@ -228,3 +228,16 @@ details p { font-size: .9rem; padding: 0 0 16px 15px; }
 .preview-body th { background: var(--mint); }
 .file-row .preview-body .pdf-preview, .preview-body .pdf-preview { display: block; width: auto; max-width: 100%; height: auto; max-height: 420px; object-fit: contain; border: 1px solid var(--line); }
 .slide-preview + .slide-preview { margin-top: 9px; }
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  .file-actions button,
+  .file-actions select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

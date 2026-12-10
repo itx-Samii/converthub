@@ -85,3 +85,25 @@ python tests/browser_inventory.py variants "$variants_run" "$fixtures"
 node tests/browser/tool-inventory.cjs "$variants_run"
 python tests/browser_inventory.py verify "$variants_run"
 ```
+
+## Pre-deployment browser and HTTPS checks
+
+- A fresh Compose staging stack ran Caddy, PostgreSQL, Redis, FastAPI, and isolated workers. The TLS check explicitly trusted the temporary staging CA and verified the local HTTPS endpoint and HSTS. Caddy returned an HTTP 308 redirect. Public certificate issuance and the eventual domain are separate launch checks.
+- Playwright emulated a Pixel 7 touch screen, tapped the conversion button twice, and observed exactly one job request and one stored job. It downloaded a real flattened PDF, checked the secure session cookie and mobile control sizes, and cleared the queue. Desktop checks covered drag and drop, keyboard submission, file reordering, and automated WCAG A/AA scans of representative tool, account, and anonymous admin pages.
+- The keyboard test initially found that moving a file to the top dropped focus onto the page. The corrected UI moves focus to the enabled direction button on the same file.
+- All 29 Python tests passed. PostgreSQL's application role had neither superuser nor database creation privileges. A custom-format dump restored into a separate disposable database with both migration records present. An OSV audit of the Python requirements reported no known vulnerabilities at the time of the run.
+- Static asset requests now revalidate, and tests assert the release cache header. The default and split-worker Compose configurations validated. The managed PostgreSQL connection string was checked for propagation to the API and both worker profiles without contacting an external database.
+
+```sh
+CONVERTHUB_URL=http://localhost:8080 node tests/browser/release-flows.cjs
+```
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the public launch checklist, including the real domain, DNS, public TLS, and SMTP verification.
+
+The final HTTPS browser regression also passed at desktop, tablet, and mobile sizes, including real previews, account lifecycle checks, responsive layout, theme, and individual and ZIP downloads. Both the core HTTPS API smoke and all ten additional-format download cases passed with an explicitly trusted staging CA.
+
+All 75 enabled tools were exercised again on HTTPS staging. Three early browser cases reached the original 30-second wait during concurrent startup. All three passed on retry with the extended staging wait. The final parser run confirmed 75 of 75 downloads. This was a functional sweep with representative files. Production load capacity remains unmeasured.
+
+## Public Quick Tunnel smoke test
+
+An isolated Compose demo with PostgreSQL and a sandboxed worker was exposed through a temporary Cloudflare Quick Tunnel. Chromium used the public HTTPS hostname with normal certificate validation. Playwright uploaded a real PNG through the file chooser, converted it to JPEG, downloaded it, and decoded its 2 × 2 dimensions. A separate unsigned-in browser context received HTTP 404 for that download. It also uploaded a PDF through the Flatten PDF page and downloaded the result. pypdf confirmed that the output contained one page and no extractable text. Both test uploads were deleted through the UI.

@@ -57,8 +57,10 @@ async function main() {
   let cursor = 0;
   try {
     await Promise.all(Array.from({length:concurrent}, async () => {
-      const context = await browser.newContext({acceptDownloads:true});
+      const context = await browser.newContext({acceptDownloads:true,
+        ignoreHTTPSErrors:process.env.CONVERTHUB_TEST_PRIVATE_CA === '1'});
       const page = await context.newPage();
+      page.setDefaultTimeout(90000);
       while (cursor < remaining.length) {
         const item = remaining[cursor++];
         try {

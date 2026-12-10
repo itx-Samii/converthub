@@ -23,7 +23,7 @@
 
 	handle /assets/* {
 		root * /srv/converthub
-		header Cache-Control "public, max-age=3600"
+		header Cache-Control "public, no-cache"
 		file_server
 	}
 

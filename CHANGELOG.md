@@ -18,3 +18,10 @@
 
 - Added HEIC and HEIF image conversion, RAR and 7z extraction and repacking, legacy Office PDF export, RTF text conversion, and DRM-free MOBI and AZW3 conversion.
 - Verified a real upload and parsed download for all ten inputs through Docker Compose and added the test to CI.
+
+## Public release preparation
+
+- Kept keyboard focus on the moved file when it reaches either end of the queue.
+- Increased mobile file-action targets and configured static asset revalidation.
+- Added Playwright checks for double-tap submission, keyboard navigation, touch targets, and HTTPS session behavior.
+- Added a managed PostgreSQL connection override and documented domain, backup, and public cutover checks.

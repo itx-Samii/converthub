@@ -1,7 +1,7 @@
 name: converthub
 
 x-application-env: &application-env
-  CONVERTHUB_DATABASE_URL: "postgresql://converthub:${CONVERTHUB_DB_PASSWORD:-local-only-converthub}@postgres:5432/converthub"
+  CONVERTHUB_DATABASE_URL: "${CONVERTHUB_DATABASE_URL:-postgresql://converthub:${CONVERTHUB_DB_PASSWORD:-local-only-converthub}@postgres:5432/converthub}"
   CONVERTHUB_REDIS_URL: redis://redis:6379/0
   CONVERTHUB_STORAGE: /var/lib/converthub
   CONVERTHUB_RETENTION_SECONDS: "${CONVERTHUB_RETENTION_SECONDS:-3600}"

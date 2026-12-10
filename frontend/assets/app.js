@@ -233,7 +233,9 @@ function moveFile(index, distance) {
   const destination = index + distance;
   [files[index], files[destination]] = [files[destination], files[index]];
   renderQueue();
-  byId((distance < 0 ? 'up-' : 'down-') + destination)?.focus();
+  const preferred = byId((distance < 0 ? 'up-' : 'down-') + destination);
+  const alternate = byId((distance < 0 ? 'down-' : 'up-') + destination);
+  (preferred?.disabled ? alternate : preferred)?.focus();
 }
 
 function settingsField(setting) {

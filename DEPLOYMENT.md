@@ -73,3 +73,16 @@ Before publishing an image, pin reviewed base image digests, capture the resulti
 - LibreOffice is available under MPL 2.0 and includes components with their own terms. [LibreOffice licenses](https://www.libreoffice.org/licenses/)
 - Tesseract uses Apache 2.0. Review each bundled language model and font's accompanying notice. [Tesseract license](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE)
 - Redis 8 is offered under AGPLv3, RSALv2, and SSPLv1. The Compose stack uses Redis 8, which provides the AGPLv3 option. [Redis licenses](https://redis.io/legal/licenses/)
+
+## Public launch checklist
+
+- Point the domain's A record at the approved server. Add an AAAA record only when IPv6 reaches the same ingress. Open ports 80 and 443 at the firewall for Caddy.
+- Set the domain and exact HTTPS origin in the deployment environment. Use secure cookies and unique database credentials. Keep PostgreSQL, Redis, and the API private.
+- Persist PostgreSQL and Caddy state. Decide whether to self-host PostgreSQL with Compose or connect the API and worker to a managed PostgreSQL instance. For managed PostgreSQL, set `CONVERTHUB_DATABASE_URL` to a TLS-protected connection string for a dedicated runtime role. Compose passes it to the API and both worker profiles. Supply a Compose override if the bundled PostgreSQL service should be disabled.
+- Take an encrypted database backup and restore it to a separate database before rollout. Keep uploads outside long-term backups unless the retention policy explicitly covers them.
+- Verify the actual domain's public TLS certificate, HTTP-to-HTTPS redirect, secure cookies, and a real upload/download. Confirm SMTP verification and password reset with an operator-controlled inbox before announcing account availability.
+- Run the Playwright release flows against the published origin after DNS and TLS are active. Keep prior image references and the database backup available for rollback.
+
+```sh
+CONVERTHUB_URL=https://your-domain.example node tests/browser/release-flows.cjs
+```
