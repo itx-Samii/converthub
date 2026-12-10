@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConvertHub · Frontend Preview</title><meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="/" class="brand" aria-label="ConvertHub home"><span class="brand-mark" aria-hidden="true">⇄</span>ConvertHub</a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="/#all-tools">All tools</a>
+        <a href="/#how-it-works">How it works</a>
+        
+      </nav>
+      <button type="button" class="theme icon-button" aria-label="Toggle color theme" aria-pressed="false"><span class="theme-symbol" aria-hidden="true"></span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="workspace">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="shell hero-inner">
+          <div class="hero-copy">
+            <a id="tool-back" class="back" href="/#all-tools" hidden>‹ All tools</a>
+            <h1 id="page-title">Convert files.<br> In one place.</h1>
+            <p id="page-intro">Convert documents, images, video, audio, and more in one place.</p>
+            <p><strong>Frontend preview</strong></p>
+            <ul hidden class="hero-benefits" aria-label="Conversion information">
+              <li><span aria-hidden="true">✓</span> No account required</li>
+              <li><span aria-hidden="true">✓</span> Files expire automatically</li>
+            </ul>
+          </div>
+          <div class="converter" id="converter">
+            <div class="converter-bar"><span class="converter-tag"><span aria-hidden="true">⇄</span> <span id="converter-label">File converter</span></span><span id="max-size"></span></div>
+            <div class="dropzone" id="dropzone">
+              <div class="file-art" aria-hidden="true"><span class="file-tile file-tile-in">IN</span><span class="file-art-arrow">→</span><span class="file-tile file-tile-out">OUT</span></div>
+              <h2>Explore the file tools</h2>
+              <p id="file-hint">Browse the tool catalog. Uploads and conversions are unavailable in this frontend preview.</p>
+              <button class="primary" type="button" id="choose" hidden disabled><span aria-hidden="true">+</span> Choose files</button>
+            </div>
+            <input id="file-input" type="file" multiple hidden aria-label="Choose files">
+            <div id="activity" aria-live="polite" class="activity"></div>
+            <form id="queue-form" hidden>
+              <div class="queue-bar">
+                <h2 id="queue-title">Your files</h2>
+                <button type="button" class="link-button danger" id="clear">Delete all files</button>
+              </div>
+              <ul class="file-list" id="file-list"></ul>
+              <div class="job-controls" id="job-controls"></div>
+              <div class="queue-actions">
+                <button class="primary" type="submit" id="convert-action">Convert files</button>
+                <button type="button" class="secondary" id="download-all" hidden>Download all as ZIP</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+      <section class="shell instruction" id="tool-instructions" aria-labelledby="tool-instructions-title" hidden>
+        <h2 id="tool-instructions-title">How to use this tool</h2>
+        <p id="instructions-copy"></p>
+        <p id="limitations-copy"></p>
+      </section>
+      <section class="shell directory" id="all-tools" aria-labelledby="directory-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="directory-title">Find a file tool</h2>
+            <p>Browse by category or search by name or format.</p>
+          </div>
+          <div class="search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" id="search" aria-label="Search tools" placeholder="Search tools or formats">
+          </div>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="Tool categories"></div>
+        <div id="catalog-status" class="catalog-status" role="status">Loading available tools…</div>
+        <h3 id="popular-title" hidden>Popular tools</h3>
+        <div class="tool-grid popular-grid" id="popular-grid"></div>
+        <h3 id="all-tools-title" hidden>All available tools</h3>
+        <div class="tool-grid" id="tool-grid"></div>
+      </section>
+      <section class="walkthrough" id="how-it-works" aria-labelledby="how-title">
+        <div class="shell">
+          <h2 id="how-title">From upload to download</h2>
+          <ol>
+            <li><strong>Choose files</strong><p>Drop files into the converter or select them from your device.</p></li>
+            <li><strong>Pick an output</strong><p>Select a compatible format and adjust the available settings.</p></li>
+            <li><strong>Download</strong><p>Save each result individually or bundle your results in a ZIP.</p></li>
+          </ol>
+        </div>
+      </section>
+      <section class="shell faq" id="faq" aria-labelledby="faq-title">
+        <div><h2 id="faq-title">Frequently asked questions</h2><p>Formats, privacy, and downloads.</p></div>
+        <div>
+          <details><summary>How long are my files kept?</summary><p id="retention-info">Files are removed automatically when their retention period expires. Use Delete all files to remove them sooner.</p></details>
+          <details><summary>Why do output choices vary?</summary><p>Compatible formats depend on the contents of the source file and the processing engines available on this server.</p></details>
+          
+          <details><summary>Where do conversions run?</summary><p>ConvertHub processes uploads on its server with file conversion engines. Check the available output formats and any tool-specific limitations before uploading.</p></details>
+        </div>
+      </section>
+    </div>
+    <section class="shell account-page" id="account-page" hidden></section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">⇄</span>ConvertHub</a>
+      <nav aria-label="Footer navigation"><a href="/#all-tools">All tools</a><a href="/#faq">Privacy and FAQ</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

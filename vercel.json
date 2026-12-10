@@ -1,0 +1,1 @@
+{"framework": null, "rewrites": [{"source": "/tools/:slug", "destination": "/index.html"}]}
