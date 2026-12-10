@@ -65,7 +65,8 @@ jobs:
         run: |
           docker compose exec -T api python -c "import PIL, pypdf"
           python3 -m venv "$RUNNER_TEMP/converthub-smoke"
-          "$RUNNER_TEMP/converthub-smoke/bin/pip" install Pillow pypdf
+          "$RUNNER_TEMP/converthub-smoke/bin/pip" install \
+            -c backend/requirements-engines.txt Pillow pypdf python-docx
           VERIFY_OFFICE=1 "$RUNNER_TEMP/converthub-smoke/bin/python" tests/compose_smoke.py
       - name: Verify additional formats with real uploads
         run: |
